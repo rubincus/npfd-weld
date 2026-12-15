@@ -1,5 +1,5 @@
 {
- "version": "1.0.2",
+ "version": "1.0.3",
  "files": {
   ".gitattributes": {
    "sha256": "fcd2a7297199bade90c3cede2b7fb63a28961b990eac6f421a0f9d401fdb89eb",
@@ -10,7 +10,7 @@
    "bytes": 34
   },
   "CITATION.cff": {
-   "sha256": "b4ed204bea5ebef2739e27c9ec2e61010c53ffd0b15fdf29e2543ae8f82521f3",
+   "sha256": "75df8ecc02a273ac40b460c98fa0ee2c2d329c95c88c97334b398f955045e1ca",
    "bytes": 1242
   },
   "configs/default.json": {
@@ -57,6 +57,10 @@
    "sha256": "e0054c5fb5d23b8094787cb3a61fcae0532a70d80430ac068c68d1eeb418e1c2",
    "bytes": 16235
   },
+  "data/processed/e2_noise.json": {
+   "sha256": "06740d5072f50adefe7c754a0c7ffcf7caf095f08a57a0f493a1c457865e6365",
+   "bytes": 485
+  },
   "data/processed/e2_results.json": {
    "sha256": "d2e25ac4f8d64cb8d844ad8cab6bd5db407d6b53d78a3b1b8d0b899323770362",
    "bytes": 3205
@@ -68,6 +72,10 @@
   "data/processed/e2c_coupled.json": {
    "sha256": "8ebff37b29ac32d23f384280116e664f35581f3866391b9e09f590078519bab0",
    "bytes": 95157
+  },
+  "data/processed/e2e_resources.json": {
+   "sha256": "acbba517e6525a2862f5b8ffa00449bc02b23d2786b7456b8a2226c47185873a",
+   "bytes": 2450
   },
   "data/processed/e2e_sciml_path.json": {
    "sha256": "c6c3ffd908a4b842e124f46b188a298ce8f8ca4b7b5b82ed96c3054493ff71b1",
@@ -281,6 +289,10 @@
    "sha256": "7b5668b35fe41c87aa9565a8d5fbea3bdea14e94ca4c67dd1a2c864b33913937",
    "bytes": 5367
   },
+  "experiments/check_e2_noise.py": {
+   "sha256": "af8b270ca36f163da82bb414f61c58623a104714242e9a49728d9a4c0dd8bd65",
+   "bytes": 2049
+  },
   "experiments/check_e4_history.py": {
    "sha256": "fd87dd06ecc575d18cf9704f8c46a411bf9767237265421475a3a9680117c9c5",
    "bytes": 5347
@@ -324,6 +336,10 @@
   "experiments/e2c_coupled_certification.py": {
    "sha256": "b3baed57a9632f8c858bfc7661aa3a23e35a019a6a4636404a91907712dfea83",
    "bytes": 9229
+  },
+  "experiments/e2e_resources.py": {
+   "sha256": "ffa5a8f66cf5ed87013690097469c25841fb6c4d900862843a7dbe3bc0958293",
+   "bytes": 9509
   },
   "experiments/e2e_sciml_path.py": {
    "sha256": "34465a541890b2f2e12adcaec92d9e6b853167689025c03c85db8636d66b8bc1",
@@ -430,8 +446,8 @@
    "bytes": 1105
   },
   "README.md": {
-   "sha256": "44b706c3da019b0713bba11ffbc7e70723ffd1f5d7122459efbfe7b09d8b2c26",
-   "bytes": 5109
+   "sha256": "98216c650338889320d2c6bc1af082d13874d7ad767bb676f3e8a1164b146f88",
+   "bytes": 6049
   },
   "requirements.txt": {
    "sha256": "96dd2076ed54001fb85a35877da96c21ddd87ee3fc494e262eb915225e3f2b69",

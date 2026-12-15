@@ -1,0 +1,125 @@
+{
+ "n_levels": 31,
+ "repetitions": 3,
+ "order": [
+  [
+   "fe",
+   "hard",
+   "penalty"
+  ],
+  [
+   "hard",
+   "penalty",
+   "fe"
+  ],
+  [
+   "penalty",
+   "fe",
+   "hard"
+  ]
+ ],
+ "summary": {
+  "fe": {
+   "t_path_s": {
+    "median": 0.5368281000010029,
+    "min": 0.5297257999991416,
+    "max": 0.5466851000019233
+   },
+   "t_level_ms": {
+    "median": 17.317035483903318,
+    "min": 17.087929032230374,
+    "max": 17.63500322586849
+   },
+   "t_train_level_ms": {
+    "median": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "peak_MiB": {
+    "median": 64.58984375,
+    "min": 64.4921875,
+    "max": 64.70703125
+   },
+   "peak_setup_MiB": {
+    "median": 61.359375,
+    "min": 60.80859375,
+    "max": 61.64453125
+   },
+   "throttling_excluded": true
+  },
+  "hard": {
+   "t_path_s": {
+    "median": 33.29941029999827,
+    "min": 33.122428200000286,
+    "max": 33.45184470000095
+   },
+   "t_level_ms": {
+    "median": 1074.1745258063959,
+    "min": 1068.4654258064609,
+    "max": 1079.0917645161596
+   },
+   "t_train_level_ms": {
+    "median": 1063.5080161292506,
+    "min": 1058.162077419242,
+    "max": 1068.7867580650604
+   },
+   "peak_MiB": {
+    "median": 579.1640625,
+    "min": 579.0703125,
+    "max": 579.1640625
+   },
+   "peak_setup_MiB": {
+    "median": 496.19921875,
+    "min": 496.15234375,
+    "max": 496.48046875
+   },
+   "throttling_excluded": true
+  },
+  "penalty": {
+   "t_path_s": {
+    "median": 34.88642980000077,
+    "min": 34.56081669999912,
+    "max": 34.9328131000002
+   },
+   "t_level_ms": {
+    "median": 1125.3687032258313,
+    "min": 1114.8650548386813,
+    "max": 1126.8649387096839
+   },
+   "t_train_level_ms": {
+    "median": 1115.039335483626,
+    "min": 1104.4428258067073,
+    "max": 1116.443448386675
+   },
+   "peak_MiB": {
+    "median": 579.25,
+    "min": 579.1015625,
+    "max": 580.015625
+   },
+   "peak_setup_MiB": {
+    "median": 496.20703125,
+    "min": 496.19921875,
+    "max": 496.37890625
+   },
+   "throttling_excluded": true
+  }
+ },
+ "reproduces_archive_max_reaction_diff": {
+  "hard": 0.0,
+  "penalty": 7.084326510066783e-05
+ },
+ "four_threads_hard": {
+  "threads": 4,
+  "Pc_rel_err": 0.0026814670800589632,
+  "iou_final": 1.0,
+  "max_reaction_diff_vs_archive": 0.003803965709760382
+ },
+ "versions": {
+  "python": "3.10.20",
+  "numpy": "2.2.6",
+  "scipy": "1.15.3",
+  "torch": "2.11.0+cu128"
+ },
+ "platform": "Windows-10-10.0.26300-SP0",
+ "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel"
+}

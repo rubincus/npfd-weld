@@ -43,9 +43,11 @@ the studies marked *(parallel)* use process pools.
 | E1: joint limit in time step and horizon *(parallel)* | `python experiments/e1_joint_limit.py` | `e1_joint_limit.json` | 2 min |
 | E2: identification and optimal sensing | `python experiments/e2_inverse.py` | `e2_results.json` | 1 min |
 | E2: differentiability monitoring, multistart *(parallel)* | `python experiments/e2_identifiability_checks.py` | `e2_identifiability.json` | 2 min |
+| E2: realized noise of the inversion data against the stopping level (after E2) | `python experiments/check_e2_noise.py` | `e2_noise.json` | 1 s |
 | E2b: certified network at a fixed state | `python experiments/e2b_certified_pinn.py` | `e2b_certified_pinn.json` | 20 s |
 | E2c: coupled certification along the load path | `python experiments/e2c_coupled_certification.py` | `e2c_coupled.json` | 8 min |
 | E2e: certified network along the load path (after E2c) | `python experiments/e2e_sciml_path.py` | `e2e_sciml_path.json` | 1 min |
+| E2e: resource profile of the three solvers in fresh processes (three repetitions) and reproducibility check (after E2e) | `python experiments/e2e_resources.py` | `e2e_resources.json` | 4 min |
 | E2f: majorant under quadrature refinement | `python experiments/e2f_majorant_quadrature.py` | `e2f_majorant_quadrature.json` | 15 s |
 | E3: out-of-distribution transfer | `python experiments/e3_ood_transfer.py` | `e3_ood.json` | 20 s |
 | E4: butt-welded plate *(parallel)*, then timed baselines, then comparisons | `python experiments/e4_butt_weld.py runs`, `... timed`, `... post` | `e4_butt_weld.json`, `data/processed/e4/` | 4 + 4 min |
@@ -61,6 +63,17 @@ Windows power throttling (`src/npfd/bench.py`); on other platforms that call
 has no effect.
 `configs/e3_full_hpc.json` specifies a three-dimensional cruciform study that
 is not run in the manuscript.
+
+## Archived environment
+
+The stored outputs were produced with Python 3.10.20, NumPy 2.2.6, SciPy 1.15.3
+and PyTorch 2.11.0 (CUDA 12.8 build, run on the CPU) on Windows 11. With these
+versions and one thread the network studies (E2b, E2e, E2f) reproduce the stored
+values exactly. Other library versions or thread counts change the
+floating-point reduction order and can shift the trained networks slightly:
+`e2e_resources.json` records, for the hard-constrained network with four threads,
+a peak-load error of 0.27% instead of 0.04%. The per-step certificates hold for
+every admissible iterate.
 
 ## License and citation
 

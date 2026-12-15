@@ -1,0 +1,23 @@
+{
+ "stopping_level": 1.0488088481701516,
+ "cases": {
+  "greedy8_n2": {
+   "seed": 11,
+   "m": 108,
+   "noise_norm_over_sqrt_m": 1.0667050006102228,
+   "final_discrepancy": 1.0496529734772841
+  },
+  "uniform8_n2": {
+   "seed": 11,
+   "m": 108,
+   "noise_norm_over_sqrt_m": 0.934849557622249,
+   "final_discrepancy": 0.9263016201747631
+  },
+  "greedy8_n5": {
+   "seed": 12,
+   "m": 108,
+   "noise_norm_over_sqrt_m": 0.9913286328351348,
+   "final_discrepancy": 0.9855260960664958
+  }
+ }
+}
