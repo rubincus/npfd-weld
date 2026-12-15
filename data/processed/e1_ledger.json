@@ -1,0 +1,121 @@
+{
+ "e1b": {
+  "t_max": 0.66,
+  "n_steps": 12,
+  "reference": [
+   160,
+   40
+  ],
+  "load_increasing": true
+ },
+ "runs": [
+  {
+   "nx": 160,
+   "ny": 40,
+   "t_max": 0.66,
+   "n_steps": 12,
+   "steps": 12,
+   "viol": 0
+  },
+  {
+   "nx": 40,
+   "ny": 10,
+   "t_max": 0.66,
+   "n_steps": 12,
+   "steps": 12,
+   "viol": 0
+  },
+  {
+   "nx": 56,
+   "ny": 14,
+   "t_max": 0.66,
+   "n_steps": 12,
+   "steps": 12,
+   "viol": 0
+  },
+  {
+   "nx": 80,
+   "ny": 20,
+   "t_max": 0.66,
+   "n_steps": 12,
+   "steps": 12,
+   "viol": 0
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "local": true
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "delta": 0.24
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "delta": 0.16
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "delta": 0.12
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "delta": 0.08
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "delta": 0.06
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "family": "singular",
+   "s": 0.25
+  },
+  {
+   "nx": 112,
+   "ny": 28,
+   "t_max": 1.0,
+   "n_steps": 20,
+   "steps": 20,
+   "viol": 0,
+   "family": "bounded",
+   "s": 0.25
+  }
+ ],
+ "total_runs": 12,
+ "total_violations": 0
+}

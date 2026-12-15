@@ -16,12 +16,22 @@ from pathlib import Path
 
 import numpy as np
 
+import os
+LANG_FIG = os.environ.get("LANG_FIG", "en")      # "es": Spanish labels, figures/es/
+
+
+def T(en, es):
+    return en if LANG_FIG == "en" else es
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from npfd.plotstyle import apply_style
+apply_style()
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
 from matplotlib.tri import LinearTriInterpolator, Triangulation
 import scipy.sparse as sp
 
@@ -34,7 +44,7 @@ from npfd.staggered import run_staggered
 CFG = json.loads((ROOT / "configs" / "default.json").read_text())
 np.random.seed(CFG["seed"])
 OUT = ROOT / "data" / "processed"
-FIG = ROOT / "figures"
+FIG = ROOT / "figures" if LANG_FIG == "en" else ROOT / "figures" / "es"
 FIG.mkdir(exist_ok=True)
 t_start = time.perf_counter()
 
@@ -90,6 +100,9 @@ def welded_setup(nx, ny, lx=1.6, ly=0.4, family="singular", s=0.25,
     return mesh, fem, op, Gc, fixed, lift, right, d0
 
 
+LEDGER = []          # energy-inequality violations of every staggered run
+
+
 def run_ramp(nx, ny, t_max=1.0, n_steps=20, **kw):
     mesh, fem, op, Gc, fixed, lift, right, d0 = welded_setup(nx, ny, **kw)
     t_vals = np.linspace(0, t_max, n_steps)
@@ -98,6 +111,8 @@ def run_ramp(nx, ny, t_max=1.0, n_steps=20, **kw):
                         reaction_dofs=2 * right)
     reac = np.array([r["reaction"] for r in res.ledger])
     viol = sum(0 if r["ineq_ok"] else 1 for r in res.ledger)
+    LEDGER.append(dict(nx=nx, ny=ny, t_max=t_max, n_steps=n_steps, steps=len(res.ledger),
+                       viol=int(viol), **{k: v for k, v in kw.items() if isinstance(v, (int, float, str, bool))}))
     return mesh, res, reac, viol
 
 
@@ -152,14 +167,18 @@ rows_out += [dict(test="e1a_elastic", h=h, err=e) for h, e in e1a]
 
 # ---------- (b) damage-step self-convergence ----------
 print("== E1b: damage-field self-convergence (fixed ramp, delta fixed) ==")
-ref_nx, ref_ny = 112, 28
-mesh_ref, res_ref, _, viol_ref = run_ramp(ref_nx, ref_ny, t_max=0.9, n_steps=16)
+# before the peak (load still increasing), against a reference twice as fine
+ref_nx, ref_ny = 160, 40
+T_B, N_B = 0.66, 12
+mesh_ref, res_ref, reac_ref, viol_ref = run_ramp(ref_nx, ref_ny, t_max=T_B, n_steps=N_B)
+E1B_PREPEAK = bool(np.all(np.diff(reac_ref) > 0))
+print(f"  reference {ref_nx}x{ref_ny}: load increasing up to t={T_B}: {E1B_PREPEAK}")
 d_ref = res_ref.d
 m_ref_b = FemModel(mesh_ref, E_hat_nodal=np.ones(len(mesh_ref.nodes))).m_lumped
 e1b = []
 for nx in (40, 56, 80):
     ny = nx // 4
-    mesh, res, _, viol = run_ramp(nx, ny, t_max=0.9, n_steps=16)
+    mesh, res, _, viol = run_ramp(nx, ny, t_max=T_B, n_steps=N_B)
     dh = eval_p1(mesh, res.d, mesh_ref.nodes)
     err = np.sqrt(np.nansum(m_ref_b * (dh - d_ref) ** 2))
     e1b.append((mesh.h, err))
@@ -202,28 +221,37 @@ print(f"  rel ||d_s - d_0||_L2 = {dd:.3e} | rel |Pc_s - Pc_0| = {dP:.3e} | "
 rows_out.append(dict(test="e1d_s_ablation", rel_d=float(dd), rel_Pc=float(dP),
                      iou=iou(res_s1.d, res_s0.d)))
 
-# ---------- outputs ----------
-with open(OUT / "e1_results.csv", "w", newline="") as fh:
-    keys = sorted({k for r in rows_out for k in r})
-    w = csv.DictWriter(fh, fieldnames=keys)
-    w.writeheader(); w.writerows(rows_out)
+# ---------- outputs (the Spanish run only redraws the figure) ----------
+if LANG_FIG == "en":
+    with open(OUT / "e1_results.csv", "w", newline="") as fh:
+        keys = sorted({k for r in rows_out for k in r})
+        w = csv.DictWriter(fh, fieldnames=keys)
+        w.writeheader(); w.writerows(rows_out)
+    (OUT / "e1_ledger.json").write_text(json.dumps(dict(
+        e1b=dict(t_max=T_B, n_steps=N_B, reference=[ref_nx, ref_ny], load_increasing=E1B_PREPEAK),
+        runs=LEDGER, total_runs=len(LEDGER),
+        total_violations=int(sum(r["viol"] for r in LEDGER))), indent=1))
 
 fig, ax = plt.subplots(1, 2, figsize=(9, 3.6))
 h_a, e_a = zip(*e1a)
-ax[0].loglog(h_a, e_a, "o-", label="elastic $L^2$ (E1a)")
+ax[0].loglog(h_a, e_a, "o-", label=T("elastic, $L^2$ error", "elástico, error $L^2$"))
 ax[0].loglog(h_a, [e_a[-1] * (h / h_a[-1]) ** 2 for h in h_a], "k--",
              lw=0.8, label=r"$O(h^2)$")
 h_b, e_b = zip(*e1b)
-ax[0].loglog(h_b, e_b, "s-", label="damage field (E1b)")
+ax[0].loglog(h_b, e_b, "s-", label=T("damage field, before the peak", "campo de daño, antes del máximo"))
 ax[0].loglog(h_b, [e_b[-1] * (h / h_b[-1]) for h in h_b], "k:",
              lw=0.8, label=r"$O(h)$")
 ax[0].set_xlabel("h"); ax[0].set_ylabel("error"); ax[0].legend(fontsize=8)
-ax[0].set_title("Self-convergence (Synthetic)")
+ax[0].set_title(T("Self-convergence", "Autoconvergencia"))
 dl, ed_, ep_, pc_, io_ = zip(*e1c)
 ax[1].loglog(dl, ed_, "o-", label=r"$\|d_\delta-d_{loc}\|_{L^2}$")
 ax[1].loglog(dl, pc_, "s-", label=r"$|\hat P_c(\delta)-\hat P_c^{loc}|$")
 ax[1].set_xlabel(r"$\hat\delta$"); ax[1].legend(fontsize=8)
-ax[1].set_title(r"$\delta\to0$ vs local AT2 (Synthetic)")
+ax[1].set_title(T(r"$\delta\to0$ against the local AT2 model", r"$\delta\to0$ frente al modelo AT2 local"))
+for a_, ticks in ((ax[0], [0.02, 0.05, 0.1]), (ax[1], [0.06, 0.1, 0.2])):
+    a_.xaxis.set_minor_formatter(NullFormatter())
+    a_.xaxis.set_major_locator(FixedLocator(ticks))
+    a_.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
 fig.tight_layout(); fig.savefig(FIG / "e1_convergence.png", dpi=150)
 
 print(f"E1 done in {time.perf_counter()-t_start:.1f}s -> e1_results.csv, e1_convergence.png")

@@ -24,12 +24,14 @@
  "coverage_ood": 0.12,
  "rel_err_id": 0.001038082907568526,
  "rel_err_ood": 0.010049040228428422,
- "fem_ms": 264.0350870588223,
- "surrogate_us": 0.2218775000073947,
- "speedup": 1190003.8852520988,
+ "fem_ms": 131.04827769230513,
+ "surrogate_us": 0.12202500001876615,
+ "speedup": 1073946.139497245,
+ "n_forward": 130,
  "n_train": 40,
- "n_cal": 15,
- "n_test": 15,
- "n_ood": 15,
- "wall_s": 22.45371950000026
+ "n_cal": 25,
+ "n_test": 40,
+ "n_ood": 25,
+ "throttling_excluded": true,
+ "wall_s": 17.0420095999998
 }

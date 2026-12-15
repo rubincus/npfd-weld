@@ -115,10 +115,17 @@ class WeldZones:
 
 @dataclass
 class MappedMesh:
-    """Structured P1 mesh of the joint: columns mapped between y_bot and y_top."""
+    """Structured P1 mesh of the joint: columns mapped between y_bot and y_top.
+
+    ``diagonal`` sets how each mapped cell is split into two triangles:
+    "/" (default, every cell along the same diagonal), "\\" (the mirror image)
+    or "sym" (mirror-symmetric about the weld centerline x = 0: "/" for x > 0,
+    "\\" for x < 0).
+    """
     geom: ButtWeldGeometry
     nx: int
     ny: int
+    diagonal: str = "/"
     nodes: np.ndarray = field(init=False)
     tris: np.ndarray = field(init=False)
     node_sets: dict = field(init=False)
@@ -139,8 +146,15 @@ class MappedMesh:
         ix, iy = ix.ravel(), iy.ravel()
         n00, n10 = nid(ix, iy), nid(ix + 1, iy)
         n11, n01 = nid(ix + 1, iy + 1), nid(ix, iy + 1)
-        self.tris = np.vstack([np.column_stack([n00, n10, n11]),
-                               np.column_stack([n00, n11, n01])]).astype(np.int64)
+        if self.diagonal not in ("/", "\\", "sym"):
+            raise ValueError("diagonal must be '/', '\\' or 'sym'")
+        slash = np.ones(len(ix), bool) if self.diagonal == "/" else (
+            np.zeros(len(ix), bool) if self.diagonal == "\\" else (ix + 0.5) >= self.nx / 2)
+        t1 = np.where(slash[:, None], np.column_stack([n00, n10, n11]),
+                      np.column_stack([n00, n10, n01]))
+        t2 = np.where(slash[:, None], np.column_stack([n00, n11, n01]),
+                      np.column_stack([n10, n11, n01]))
+        self.tris = np.vstack([t1, t2]).astype(np.int64)
         ia = np.tile(np.arange(self.nx + 1), self.ny + 1)
         ja = np.repeat(np.arange(self.ny + 1), self.nx + 1)
         self.node_sets = {"left": np.where(ia == 0)[0], "right": np.where(ia == self.nx)[0],

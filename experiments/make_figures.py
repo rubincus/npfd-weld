@@ -9,7 +9,7 @@ version passes LANG=es.
   fig_e4_setup.png     joint geometry and zones
   fig_e4_fracture.png  damage at pre-peak, peak, post-peak, final (base case)
   fig_e4_curves.png    nominal stress vs end displacement; refinement in h and delta
-  fig_e4_variants.png  fusion-line geometry and secondary bending
+  fig_e4_variants.png  fusion-line geometry, secondary bending, mirror-symmetric mesh
   fig_e2e.png          certified network along the path vs penalty baseline and FE
 """
 import json
@@ -31,18 +31,9 @@ DATA = ROOT / "data" / "processed"
 FIG = ROOT / "figures" if LANG == "en" else ROOT / "figures" / "es"
 FIG.mkdir(parents=True, exist_ok=True)
 
-# reference categorical palette (fixed order) and text inks
-C = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
-INK, INK2, GRID = "#191919", "#666666", "#e5e5e5"
-SEQ = LinearSegmentedColormap.from_list(
-    "seq_blue", ["#ffffff", "#cce3fd", "#84b9f3", "#338ced", "#1b64be", "#0e3d7e"])
-plt.rcParams.update({
-    "font.family": "serif", "font.size": 9, "axes.labelsize": 9, "axes.titlesize": 9,
-    "legend.fontsize": 8, "xtick.labelsize": 8, "ytick.labelsize": 8,
-    "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
-    "text.color": INK, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
-    "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 1.5,
-    "lines.markersize": 4.5, "legend.frameon": False, "mathtext.fontset": "cm"})
+from npfd.plotstyle import C, GRID, INK, INK2, SEQ, apply_style  # noqa: E402
+
+apply_style()
 
 
 def T(en, es):
@@ -74,7 +65,8 @@ if q:
     ax[0].set_xlabel(r"$h/\delta$")
     ax[0].set_ylabel(r"$c_h-1$")
     ax[0].set_title(T("(a) renormalization factor", "(a) factor de renormalización"))
-    ax[0].legend(loc="upper left")
+    ax[0].axvline(1 / 8, color=INK2, lw=0.8, ls=":")      # fits use delta/h >= 8 (left of this line)
+    ax[0].legend(loc="lower right", fontsize=7)
     from matplotlib.lines import Line2D
     for j, (r, mk) in enumerate((("4", "o"), ("6", "s"))):
         rows = q["ac_study"][r]
@@ -121,7 +113,7 @@ if cc:
     ax[2].semilogy(t2, [x["B_phi"] for x in rows], "--", color=C[1], label=r"$\prod_j q_j$")
     ax[2].set_xlabel(r"$\hat w$")
     ax[2].set_title(T("(c) coupled bound", "(c) cota acoplada"))
-    ax[2].legend(loc="upper left", fontsize=7)
+    ax[2].legend(loc="center right", bbox_to_anchor=(1.0, 0.42), fontsize=7)
     fig.tight_layout()
     save(fig, "fig_coupled.png")
 
@@ -137,8 +129,9 @@ if hd:
     ax[0].loglog(hs, 1.5 * hs, ":", color=INK2, lw=1, label=r"$O(h)$")
     ax[0].set_xlabel(T(r"step $h$ (log-parameter)", r"paso $h$ (log-parámetro)"))
     ax[0].set_ylabel(r"$\|J^+_j-J^-_j\|/\|\bar J_j\|$")
-    ax[0].set_title(T("(a) one-sided Jacobians", "(a) Jacobianos unilaterales"))
-    ax[0].legend(ncol=2, fontsize=7, loc="lower right")
+    ax[0].set_title(T("(a) one-sided Jacobians", "(a) jacobianos laterales"))
+    ax[0].set_ylim(1e-4, 2.0)
+    ax[0].legend(ncol=3, fontsize=7, loc="lower right")
     ms = hd["multistart"]
     for j, sig in enumerate((0.25, 0.5)):
         dd = [x["discrepancy"] for x in ms if x["sigma"] == sig]
@@ -146,10 +139,11 @@ if hd:
         ax[1].semilogy(xs, dd, "o", color=C[j])
     ax[1].axhline(np.sqrt(1.1), color=INK2, lw=1, ls="--")
     ax[1].text(1.45, np.sqrt(1.1) * 1.08, T("Morozov level", "nivel de Morozov"), ha="right", color=INK2, fontsize=7)
-    ax[1].set_xticks([0, 1]); ax[1].set_xticklabels([r"$\sigma_0=0.25$", r"$\sigma_0=0.5$"])
+    ax[1].set_xticks([0, 1])
+    ax[1].set_xticklabels([T("start s.d. 0.25", "d.e. inicial 0.25"), T("start s.d. 0.5", "d.e. inicial 0.5")])
     ax[1].set_xlim(-0.6, 1.6)
     ax[1].set_ylabel(T("final discrepancy", "discrepancia final"))
-    ax[1].set_title(T("(b) multi-start inversion", "(b) inversión multi-arranque"))
+    ax[1].set_title(T("(b) multi-start inversion", "(b) inversión multiarranque"))
     fig.tight_layout()
     save(fig, "fig_hdif.png")
 
@@ -211,7 +205,7 @@ if E4:
     rb = runs["base"]
     fig, axs = plt.subplots(2, 2, figsize=(7.2, 3.6))
     labels = [("d_pre", T("pre-peak", "pre-pico"), rb["k_pre"]), ("d_peak", T("peak", "pico"), rb["k_peak"]),
-              ("d_post", T("post-peak", "post-pico"), rb["k_post"]), ("d_final", T("separation", "separación"), len(rb["t"]) - 1)]
+              ("d_post", T("post-peak", "post-pico"), rb["k_post"]), ("d_final", T("end of ramp", "fin de la rampa"), len(rb["t"]) - 1)]
     for a, (key, lab, k) in zip(axs.ravel(), labels):
         tpc = field(a, b, b[key], SEQ, 0.0, 1.0)
         a.set_title(fr"{lab}: $\sigma_{{nom}}$ = {s0 * rb['R'][k]:.0f} MPa", fontsize=8)
@@ -221,7 +215,7 @@ if E4:
 
     fig, ax = plt.subplots(1, 3, figsize=(7.6, 2.7), gridspec_kw=dict(width_ratios=[1.3, 1, 1]))
     for i, (n, lab) in enumerate((("base", T("irregular V (base)", "V irregular (base)")),
-                                  ("geom_Vsmooth", T("smooth V", "V regular")),
+                                  ("geom_Vsmooth", T("smooth V", "V liso")),
                                   ("geom_straight", T("straight lines", "líneas rectas")),
                                   ("LC2", T("secondary bending", "flexión secundaria")))):
         rr = runs[n]
@@ -231,7 +225,7 @@ if E4:
     ax[0].set_xlabel(T("end displacement [mm]", "desplazamiento del extremo [mm]"))
     ax[0].set_ylabel(r"$\sigma_{nom}$ [MPa]")
     ax[0].set_title(T("(a) response", "(a) respuesta"))
-    ax[0].legend(fontsize=7, loc="lower center")
+    ax[0].legend(fontsize=7, loc="upper left", bbox_to_anchor=(0.0, 0.93))
     hn = ["h040", "h030", "base", "h015_d120", "h010"]
     ax[1].plot([runs[n]["h"] * L0 for n in hn], [runs[n]["Pc"] * s0 for n in hn], "o-", color=C[0])
     ax[1].set_xlabel("h [mm]"); ax[1].set_ylabel(r"$\sigma_{nom,c}$ [MPa]")
@@ -246,11 +240,13 @@ if E4:
     fig.tight_layout()
     save(fig, "fig_e4_curves.png")
 
-    fig, axs = plt.subplots(2, 2, figsize=(7.2, 3.6))
+    fig, axs = plt.subplots(3, 2, figsize=(7.2, 5.3))
     for a, (n, lab) in zip(axs.ravel(), (("geom_straight", T("straight fusion lines", "líneas de fusión rectas")),
-                                         ("geom_Vsmooth", T("smooth V", "V regular")),
+                                         ("geom_Vsmooth", T("smooth V", "V liso")),
                                          ("base", T("irregular V (base)", "V irregular (base)")),
-                                         ("LC2", T("irregular V, secondary bending", "V irregular, flexión secundaria")))):
+                                         ("LC2", T("irregular V, secondary bending", "V irregular, flexión secundaria")),
+                                         ("sym_Vsmooth", T("smooth V, mirror-symmetric mesh", "V liso, malla simétrica")),
+                                         ("sym_base", T("irregular V, mirror-symmetric mesh", "V irregular, malla simétrica")))):
         z = npz(n)
         tpc = field(a, z, z["d_final"], SEQ, 0.0, 1.0)
         a.tricontour(z["nodes"][:, 0] * L0, z["nodes"][:, 1] * L0, z["tris"], z["s"], levels=[0.0],

@@ -1,0 +1,11 @@
+{
+ "n_nodes": 3751,
+ "steps": 40,
+ "wall_s": 11.917181300001175,
+ "violations": 0,
+ "max_d": 0.9979482670521529,
+ "peak_load": 0.16881258700200735,
+ "t_peak": 1.0769230769230769,
+ "x_localization": 1.1,
+ "throttling_excluded": true
+}

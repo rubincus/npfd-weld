@@ -18,12 +18,21 @@ from pathlib import Path
 
 import numpy as np
 
+import os
+LANG_FIG = os.environ.get("LANG_FIG", "en")      # "es": Spanish labels, figures/es/
+
+
+def T(en, es):
+    return en if LANG_FIG == "en" else es
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from npfd.plotstyle import apply_style
+apply_style()
 
 from npfd.fem import FemModel
 from npfd.materials import WeldModel, gaussian_defect
@@ -34,7 +43,7 @@ from npfd.staggered import run_staggered
 CFG = json.loads((ROOT / "configs" / "default.json").read_text())
 rng = np.random.default_rng(CFG["seed"])
 OUT = ROOT / "data" / "processed"
-FIG = ROOT / "figures"
+FIG = ROOT / "figures" if LANG_FIG == "en" else ROOT / "figures" / "es"
 t0 = time.perf_counter()
 
 # ---------------- forward model ----------------
@@ -236,7 +245,7 @@ for label, sel, noise, seed in [("greedy8_n2", designs[("greedy", 8)][0], 0.02, 
           f"({time.perf_counter()-t0:.0f}s)")
 
 # ---------------- conformal coverage of Pc surrogate ----------------
-print("== E2: split-conformal coverage of Pc (ridge surrogate, dev scale) ==")
+print("== E2: split-conformal coverage of Pc (ridge surrogate) ==")
 NS = 60
 Z = np.log(THETA_TRUE)[None, :] + 0.20 * rng.standard_normal((NS, 5))
 Pc = np.zeros(NS)
@@ -268,21 +277,27 @@ out = dict(
                    qhat=float(qhat)),
     wall_s=time.perf_counter() - t0,
 )
-(OUT / "e2_results.json").write_text(json.dumps(out, indent=1))
+if LANG_FIG == "en":                              # the Spanish run only redraws the figure
+    (OUT / "e2_results.json").write_text(json.dumps(out, indent=1))
 
 fig, ax = plt.subplots(1, 2, figsize=(9, 3.4))
 ks = [4, 8, 16]
 for name, mk in (("greedy", "o-"), ("uniform", "s--"), ("random", "^:")):
-    ax[0].semilogy(ks, [designs[(name, k)][1] for k in ks], mk, label=name)
-ax[0].set_xlabel("k sensors"); ax[0].set_ylabel(r"$\lambda_{\min}(F)$")
-ax[0].legend(); ax[0].set_title("Sensor designs (Synthetic)")
+    ax[0].semilogy(ks, [designs[(name, k)][1] for k in ks], mk, label=T(name, {"greedy": "voraz", "uniform": "uniforme", "random": "aleatorio"}[name]))
+ax[0].set_xlabel(T("k sensors", "k sensores")); ax[0].set_ylabel(r"$\lambda_{\min}(F)$")
+ax[0].legend(); ax[0].set_title(T("Sensor designs", "Diseños de sensores"))
 labels = list(results_inv)
 X = np.arange(5)
 for i, lab in enumerate(labels):
+    design = "greedy" if lab.startswith("greedy") else "uniform"
+    noise = lab.split("_n")[-1]
+    nice = T(f"{design}, $k=8$, {noise}% noise",
+             f"{dict(greedy='voraz', uniform='uniforme')[design]}, $k=8$, ruido {noise}%")
     ax[1].bar(X + 0.25 * i, 100 * np.array(results_inv[lab]["rel_err"]),
-              width=0.24, label=lab)
-ax[1].set_xticks(X + 0.25); ax[1].set_xticklabels(THETA_NAMES, rotation=30)
-ax[1].set_ylabel("rel. error [%]"); ax[1].legend(fontsize=7)
-ax[1].set_title("Identification errors (Synthetic)")
+              width=0.24, label=nice)
+TEX_NAMES = [r"$r_G^{HAZ}$", r"$r_G^{WM}$", r"$w_{HAZ}$", r"$x_0$", r"$a_0$"]
+ax[1].set_xticks(X + 0.25); ax[1].set_xticklabels(TEX_NAMES)
+ax[1].set_ylabel(T("rel. error [%]", "error rel. [%]")); ax[1].legend(fontsize=7)
+ax[1].set_title(T("Identification errors", "Errores de identificación"))
 fig.tight_layout(); fig.savefig(FIG / "e2_identification.png", dpi=150)
 print(f"E2 done in {time.perf_counter()-t0:.0f}s -> e2_results.json, e2_identification.png")

@@ -1,11 +1,11 @@
-"""Demonstration (smoke test): welded bar under tension until localization.
+"""Physical check of Section 7 (E1): welded bar under tension until localization.
 
 Runs the one-pass staggered scheme on a 2D bar with a weakened HAZ band,
 records the energy ledger (Proposition 4 inequality checked at every step), and
 writes P-w curve + damage field figures and a CSV ledger.
 
-Status: executed locally on CPU (development scale). Not a paper experiment;
-E1-E3 drivers build on this pipeline.
+Writes data/processed/demo_bar.json (wall time, steps, violations, maximum
+damage) and the full ledger to data/processed/demo_bar_ledger.csv.
 
 Usage:  python experiments/demo_bar.py
 """
@@ -24,6 +24,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from npfd.bench import high_performance_process
 from npfd.fem import FemModel
 from npfd.materials import WeldModel
 from npfd.mesh import RectMesh
@@ -34,6 +35,7 @@ CFG = json.loads((ROOT / "configs" / "default.json").read_text())
 SEED = CFG["seed"]
 np.random.seed(SEED)
 
+EXCLUDED = high_performance_process()
 t0 = time.perf_counter()
 
 # --- geometry / fields (nondimensional) ---
@@ -83,12 +85,17 @@ with open(ROOT / "data" / "processed" / "demo_bar_ledger.csv", "w", newline="") 
     wcsv = csv.DictWriter(fh, fieldnames=list(res.ledger[0].keys()))
     wcsv.writeheader()
     wcsv.writerows(res.ledger)
+(ROOT / "data" / "processed" / "demo_bar.json").write_text(json.dumps(dict(
+    n_nodes=int(n_nodes), steps=len(t_vals), wall_s=wall, violations=int(viol),
+    max_d=float(res.d.max()), peak_load=float(reac.max()),
+    t_peak=float(t_vals[int(np.argmax(reac))]), x_localization=float(x_peak),
+    throttling_excluded=EXCLUDED), indent=1))
 
 fig, ax = plt.subplots(figsize=(5.5, 3.4))
 ax.plot(t_vals, reac, "-o", ms=3)
 ax.set_xlabel(r"imposed displacement $\hat w$ [-]")
 ax.set_ylabel(r"reaction $\hat P$ [-]")
-ax.set_title("Welded bar, nonlocal AT2 (dev demo, synthetic)")
+ax.set_title("Welded bar, nonlocal AT2")
 fig.tight_layout()
 fig.savefig(outdir / "demo_bar_P_curve.png", dpi=150)
 
@@ -97,7 +104,7 @@ sc = ax.tripcolor(mesh.nodes[:, 0], mesh.nodes[:, 1], mesh.tris, res.d,
                   shading="gouraud", cmap="inferno", vmin=0, vmax=1)
 fig.colorbar(sc, ax=ax, label=r"$d$")
 ax.set_aspect("equal")
-ax.set_title(f"Damage field at t={t_vals[-1]:.2f} (dev demo, synthetic)")
+ax.set_title(f"Damage field at t={t_vals[-1]:.2f}")
 fig.tight_layout()
 fig.savefig(outdir / "demo_bar_damage.png", dpi=150)
 

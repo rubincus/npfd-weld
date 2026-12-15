@@ -1,0 +1,265 @@
+{
+ "runs": {
+  "sym_base": {
+   "run": {
+    "diagonal": "sym",
+    "Pc": 0.2998513262791121,
+    "viol": 0,
+    "initiation": "root_toe_right",
+    "initiation_x": 0.33999999999999986,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": false,
+     "right": true
+    },
+    "coverage": {
+     "left": 0.25,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": 24.53433147016311,
+     "right": 31.62051288844199
+    },
+    "mass": {
+     "left": 0.013413724473143606,
+     "right": 0.11632997293117232
+    }
+   },
+   "reference": "base",
+   "reference_run": {
+    "diagonal": "/",
+    "Pc": 0.3001104019777669,
+    "viol": 0,
+    "initiation": "root_toe_right",
+    "initiation_x": 0.3599999999999999,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": false,
+     "right": true
+    },
+    "coverage": {
+     "left": 0.15,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": null,
+     "right": 32.83385797098977
+    },
+    "mass": {
+     "left": 0.005401424186846564,
+     "right": 0.11804977402854333
+    }
+   },
+   "dPc_rel": -0.0008632679738771465
+  },
+  "sym_Vsmooth": {
+   "run": {
+    "diagonal": "sym",
+    "Pc": 0.30048131528977806,
+    "viol": 0,
+    "initiation": "root_toe_right",
+    "initiation_x": 0.3599999999999999,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": true,
+     "right": true
+    },
+    "coverage": {
+     "left": 1.0,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": 36.67727704435857,
+     "right": 36.677277044358576
+    },
+    "mass": {
+     "left": 0.07426734741986302,
+     "right": 0.07426734741986302
+    }
+   },
+   "reference": "geom_Vsmooth",
+   "reference_run": {
+    "diagonal": "/",
+    "Pc": 0.3007912842261295,
+    "viol": 0,
+    "initiation": "root_toe_right",
+    "initiation_x": 0.33999999999999986,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": false,
+     "right": true
+    },
+    "coverage": {
+     "left": 0.05,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": null,
+     "right": 34.978934167310136
+    },
+    "mass": {
+     "left": 0.0016003260585668918,
+     "right": 0.11861139590762265
+    }
+   },
+   "dPc_rel": -0.0010305116956726978
+  },
+  "sym_straight": {
+   "run": {
+    "diagonal": "sym",
+    "Pc": 0.3072206996322926,
+    "viol": 0,
+    "initiation": "cap_toe_left",
+    "initiation_x": -0.94,
+    "bm_fraction": 0.16587347917466766,
+    "through": {
+     "left": true,
+     "right": true
+    },
+    "coverage": {
+     "left": 1.0,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": 28.3311620839361,
+     "right": 28.331162083936082
+    },
+    "mass": {
+     "left": 0.07694049462168838,
+     "right": 0.07694049462168846
+    }
+   },
+   "reference": "geom_straight",
+   "reference_run": {
+    "diagonal": "/",
+    "Pc": 0.3073366338691756,
+    "viol": 0,
+    "initiation": "cap_toe_right",
+    "initiation_x": 0.94,
+    "bm_fraction": 0.16395396693639713,
+    "through": {
+     "left": false,
+     "right": true
+    },
+    "coverage": {
+     "left": 0.15,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": null,
+     "right": 28.149288935250514
+    },
+    "mass": {
+     "left": 0.004801140495379191,
+     "right": 0.11849186033835118
+    }
+   },
+   "dPc_rel": -0.00037722231620573865
+  },
+  "mirror_base": {
+   "run": {
+    "diagonal": "\\",
+    "Pc": 0.3002878994129926,
+    "viol": 0,
+    "initiation": "root_toe_right",
+    "initiation_x": 0.3799999999999999,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": false,
+     "right": false
+    },
+    "coverage": {
+     "left": 0.8,
+     "right": 0.8
+    },
+    "angle_deg": {
+     "left": 33.40211212579746,
+     "right": 26.195993985083632
+    },
+    "mass": {
+     "left": 0.0650580772298921,
+     "right": 0.07977202556417876
+    }
+   },
+   "reference": "base",
+   "reference_run": {
+    "diagonal": "/",
+    "Pc": 0.3001104019777669,
+    "viol": 0,
+    "initiation": "root_toe_right",
+    "initiation_x": 0.3599999999999999,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": false,
+     "right": true
+    },
+    "coverage": {
+     "left": 0.15,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": null,
+     "right": 32.83385797098977
+    },
+    "mass": {
+     "left": 0.005401424186846564,
+     "right": 0.11804977402854333
+    }
+   },
+   "dPc_rel": 0.0005914404634292936
+  },
+  "mirror_Vsmooth": {
+   "run": {
+    "diagonal": "\\",
+    "Pc": 0.30078919937086407,
+    "viol": 0,
+    "initiation": "root_toe_left",
+    "initiation_x": -0.33999999999999986,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": true,
+     "right": false
+    },
+    "coverage": {
+     "left": 1.0,
+     "right": 0.05
+    },
+    "angle_deg": {
+     "left": 34.978934167310136,
+     "right": null
+    },
+    "mass": {
+     "left": 0.11861139590762262,
+     "right": 0.0016003260585668918
+    }
+   },
+   "reference": "geom_Vsmooth",
+   "reference_run": {
+    "diagonal": "/",
+    "Pc": 0.3007912842261295,
+    "viol": 0,
+    "initiation": "root_toe_right",
+    "initiation_x": 0.33999999999999986,
+    "bm_fraction": 0.0,
+    "through": {
+     "left": false,
+     "right": true
+    },
+    "coverage": {
+     "left": 0.05,
+     "right": 1.0
+    },
+    "angle_deg": {
+     "left": null,
+     "right": 34.978934167310136
+    },
+    "mass": {
+     "left": 0.0016003260585668918,
+     "right": 0.11861139590762265
+    }
+   },
+   "dPc_rel": -6.931235626672638e-06
+  }
+ },
+ "wall_s": 31.248611699998946
+}

@@ -180,10 +180,10 @@ if __name__ == "__main__":
                               crb_std=crb.tolist(),
                               median_rel_err=np.median([r["rel_err"] for r in rr], axis=0).tolist(),
                               max_rel_err=np.max([r["rel_err"] for r in rr], axis=0).tolist(),
-                              morozov_rate=float(np.mean([r["discrepancy"] <= 1.1 for r in rr])))
+                              morozov_rate=float(np.mean([r["morozov"] for r in rr])))   # ||r||^2 <= tau2 m
         print(f"  {dname}: RMS log-error " + " ".join(f"{100*v:.1f}%" for v in summary[dname]["rms_log_error"])
               + " | CRB " + " ".join(f"{100*v:.1f}%" for v in crb)
-              + f" | discrepancy<=1.1 in {summary[dname]['morozov_rate']:.0%}")
+              + f" | Morozov level reached in {summary[dname]['morozov_rate']:.0%}")
     out = dict(theta_true=dict(zip(NAMES, THETA_TRUE.tolist())), t_forward_s=t_fwd,
                n_candidates=N_CAND, t_values=TVALS.tolist(), designs=designs,
                fisher_eigenvalues=ev.tolist(), weakest_direction=weakest, inversions=inv,

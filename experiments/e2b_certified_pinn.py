@@ -19,12 +19,21 @@ from pathlib import Path
 
 import numpy as np
 
+import os
+LANG_FIG = os.environ.get("LANG_FIG", "en")      # "es": Spanish labels, figures/es/
+
+
+def T(en, es):
+    return en if LANG_FIG == "en" else es
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from npfd.plotstyle import apply_style
+apply_style()
 import torch
 
 from npfd.damage import DamageQP, m_norm2, majorant_T5b, pdas_solve
@@ -36,7 +45,7 @@ from npfd.staggered import run_staggered
 
 CFG = json.loads((ROOT / "configs" / "default.json").read_text())
 torch.manual_seed(CFG["seed"]); np.random.seed(CFG["seed"])
-OUT = ROOT / "data" / "processed"; FIG = ROOT / "figures"
+OUT = ROOT / "data" / "processed"; FIG = ROOT / "figures" if LANG_FIG == "en" else ROOT / "figures" / "es"
 t0 = time.perf_counter()
 
 # ---- fixed state from the reference scheme ----
@@ -143,7 +152,7 @@ def report(name, d_ap):
 
 print("== certification vs exact minimizer ==")
 r_h = report("hard (certified)", d_h)
-r_v = report("vanilla+project", d_v)
+r_v = report("penalty+project", d_v)
 feas_viol = float(np.max(qp.psi - d_v_raw, initial=0.0))
 print(f"  vanilla raw feasibility violation: {feas_viol:.3e}")
 
@@ -151,17 +160,18 @@ out = dict(t_star=T_STAR, hard=r_h, vanilla=r_v,
            vanilla_raw_feas_violation=feas_viol,
            train_hist_hard=hist_h, train_hist_vanilla=hist_v,
            wall_s=time.perf_counter() - t0)
-(OUT / "e2b_certified_pinn.json").write_text(json.dumps(out, indent=1))
+if LANG_FIG == "en":                              # the Spanish run only redraws the figure
+    (OUT / "e2b_certified_pinn.json").write_text(json.dumps(out, indent=1))
 
 # midline profile figure
 mid = np.abs(mesh.nodes[:, 1] - LY / 2) < 1e-9
 xs = mesh.nodes[mid, 0]; order = np.argsort(xs)
 fig, ax = plt.subplots(figsize=(6.2, 3.4))
-ax.plot(xs[order], d_prev[mid][order], "k:", label=r"$d_{prev}$ (obstacle)")
-ax.plot(xs[order], d_star[mid][order], "k-", lw=2, label=r"$d^*$ (PDAS exact)")
-ax.plot(xs[order], d_h[mid][order], "C1--", label="hard net (certified)")
-ax.plot(xs[order], d_v[mid][order], "C2-.", label="vanilla net (projected)")
+ax.plot(xs[order], d_prev[mid][order], "k:", label=T(r"$d_{prev}$ (obstacle)", r"$d_{prev}$ (obstáculo)"))
+ax.plot(xs[order], d_star[mid][order], "k-", lw=2, label=T(r"$d^*$ (exact, active set)", r"$d^*$ (exacto, conjunto activo)"))
+ax.plot(xs[order], d_h[mid][order], "C1--", label=T("hard net (certified)", "red dura (certificada)"))
+ax.plot(xs[order], d_v[mid][order], "C2-.", label=T("penalty net (projected)", "red con penalización (proyectada)"))
 ax.set_xlabel("x"); ax.set_ylabel("d"); ax.legend(fontsize=8)
-ax.set_title(f"Damage step at t*={T_STAR} (Synthetic, dev scale)")
+ax.set_title(T(f"Damage step at the peak load ($t^*={T_STAR}$)", f"Paso de daño en la carga máxima ($t^*={T_STAR}$)"))
 fig.tight_layout(); fig.savefig(FIG / "e2b_certified_net.png", dpi=150)
 print(f"E2b done in {time.perf_counter()-t0:.0f}s -> e2b_certified_pinn.json")

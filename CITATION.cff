@@ -1,11 +1,11 @@
-cff-version: 1.0.0
+cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: >-
   NPFD-WELD: Existence, Identifiability and Certified Scientific Machine
   Learning for a Nonlinear Nonlocal Phase-Field System of Damage in
   Heterogeneous Welded Structures
 type: software
-version: 1.0.0
+version: 1.0.1
 date-released: "2026-12-15"
 authors:
   - family-names: Rojas-Valdivia

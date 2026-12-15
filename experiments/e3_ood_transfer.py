@@ -1,4 +1,4 @@
-"""E3 (reduced) — surrogate transfer out of distribution + coverage.
+"""E3 — surrogate transfer out of distribution and conformal coverage.
 
 The three-dimensional cruciform version (operator surrogate) is specified in
 configs/e3_full_hpc.json and is not run here. This reduced study demonstrates
@@ -15,13 +15,23 @@ from pathlib import Path
 
 import numpy as np
 
+import os
+LANG_FIG = os.environ.get("LANG_FIG", "en")      # "es": Spanish labels, figures/es/
+
+
+def T(en, es):
+    return en if LANG_FIG == "en" else es
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from npfd.plotstyle import apply_style
+apply_style()
 
+from npfd.bench import high_performance_process
 from npfd.damage import DamageQP, pdas_solve
 from npfd.fem import FemModel
 from npfd.materials import WeldModel, gaussian_defect
@@ -30,7 +40,8 @@ from npfd.nonlocal_op import build_nonlocal
 
 CFG = json.loads((ROOT / "configs" / "default.json").read_text())
 rng = np.random.default_rng(CFG["seed"] + 3)
-OUT = ROOT / "data" / "processed"; FIG = ROOT / "figures"
+OUT = ROOT / "data" / "processed"; FIG = ROOT / "figures" if LANG_FIG == "en" else ROOT / "figures" / "es"
+EXCLUDED = high_performance_process()          # stable timing (no power throttling)
 t0 = time.perf_counter()
 
 LX, LY, NX, NY = 1.6, 0.4, 40, 10
@@ -70,7 +81,7 @@ def sample(box, n):
 BOX_ID = [(0.50, 0.70), (0.040, 0.070)]
 BOX_OOD = [(0.38, 0.48), (0.080, 0.100)]
 
-print("== E3-dev: FEM sampling ==")
+print("== E3: FEM sampling ==")
 TH_tr, TH_cal, TH_te = sample(BOX_ID, 40), sample(BOX_ID, 25), sample(BOX_ID, 40)
 TH_ood = sample(BOX_OOD, 25)
 t_eval = time.perf_counter()
@@ -78,8 +89,9 @@ Pc_tr = np.array([Pc_of(*t) for t in TH_tr])
 Pc_cal = np.array([Pc_of(*t) for t in TH_cal])
 Pc_te = np.array([Pc_of(*t) for t in TH_te])
 Pc_ood = np.array([Pc_of(*t) for t in TH_ood])
-fem_time = (time.perf_counter() - t_eval) / (40 + 45)
-print(f"  85 forward runs, {fem_time*1e3:.0f} ms each "
+N_FWD = len(TH_tr) + len(TH_cal) + len(TH_te) + len(TH_ood)
+fem_time = (time.perf_counter() - t_eval) / N_FWD
+print(f"  {N_FWD} forward runs, {fem_time*1e3:.0f} ms each "
       f"({time.perf_counter()-t0:.0f}s)")
 
 
@@ -118,19 +130,26 @@ out = dict(box_id=BOX_ID, box_ood=BOX_OOD, qhat=float(qhat),
            coverage_id=cov_id, coverage_ood=cov_ood,
            rel_err_id=rel_id, rel_err_ood=rel_ood,
            fem_ms=fem_time * 1e3, surrogate_us=sur_time * 1e6,
-           speedup=float(speedup), n_train=40, n_cal=15, n_test=15, n_ood=15,
+           speedup=float(speedup), n_forward=N_FWD, n_train=len(TH_tr), n_cal=len(TH_cal),
+           n_test=len(TH_te), n_ood=len(TH_ood), throttling_excluded=EXCLUDED,
            wall_s=time.perf_counter() - t0)
-(OUT / "e3_ood.json").write_text(json.dumps(out, indent=1))
+if LANG_FIG == "en":                              # the Spanish run only redraws the figure
+    (OUT / "e3_ood.json").write_text(json.dumps(out, indent=1))
 
-fig, ax = plt.subplots(figsize=(5.2, 4.2))
-ax.plot([Pc_tr.min(), Pc_tr.max()], [Pc_tr.min(), Pc_tr.max()], "k-", lw=0.8)
-ax.fill_between([Pc_tr.min(), Pc_tr.max()],
-                [Pc_tr.min() - qhat, Pc_tr.max() - qhat],
-                [Pc_tr.min() + qhat, Pc_tr.max() + qhat],
-                alpha=0.15, label=f"conformal band (90%)")
-ax.plot(Pc_te, feats(TH_te) @ w, "o", label=f"ID test (cov {cov_id:.0%})")
-ax.plot(Pc_ood, feats(TH_ood) @ w, "s", label=f"OOD test (cov {cov_ood:.0%})")
-ax.set_xlabel(r"FEM $\hat P_c$"); ax.set_ylabel(r"surrogate $\hat P_c$")
-ax.legend(fontsize=8); ax.set_title("E3-dev: OOD transfer (Synthetic)")
+fig, ax = plt.subplots(figsize=(5.4, 3.8))
+ax.axhspan(-1e3 * qhat, 1e3 * qhat, color="0.88", lw=0,
+           label=T(r"90% conformal band $\pm\hat q$", r"banda conformal 90% $\pm\hat q$"))
+ax.axhline(0.0, color="k", lw=0.6)
+ax.plot(Pc_te, 1e3 * (feats(TH_te) @ w - Pc_te), "o", ms=4,
+        label=T(f"in-distribution test (coverage {100 * cov_id:.1f}%)",
+                f"prueba en distribución (cobertura {100 * cov_id:.1f}%)"))
+ax.plot(Pc_ood, 1e3 * (feats(TH_ood) @ w - Pc_ood), "s", ms=4,
+        label=T(f"out-of-distribution test (coverage {100 * cov_ood:.0f}%)",
+                f"prueba fuera de distribución (cobertura {100 * cov_ood:.0f}%)"))
+ax.set_xlabel(T(r"reference critical load $\hat P_c$ (finite elements)",
+                r"carga crítica de referencia $\hat P_c$ (elementos finitos)"))
+ax.set_ylabel(T(r"surrogate error $(\hat P_c^{\,\rm sur}-\hat P_c)\times10^3$",
+                r"error del sustituto $(\hat P_c^{\,\rm sus}-\hat P_c)\times10^3$"))
+ax.legend(fontsize=8, loc="upper right")
 fig.tight_layout(); fig.savefig(FIG / "e3_ood_transfer.png", dpi=150)
-print(f"E3-dev done in {time.perf_counter()-t0:.0f}s -> e3_ood.json")
+print(f"E3 done in {time.perf_counter()-t0:.0f}s -> e3_ood.json")

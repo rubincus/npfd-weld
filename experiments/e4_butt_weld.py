@@ -65,7 +65,7 @@ def build(spec):
     gk["wave_phase"] = tuple(gk["wave_phase"])
     gk.update(spec.get("geom", {}))
     geom = ButtWeldGeometry(**gk)
-    mesh = MappedMesh(geom, spec["nx"], spec["ny"])
+    mesh = MappedMesh(geom, spec["nx"], spec["ny"], diagonal=spec.get("diagonal", "/"))
     s = geom.signed_distance(mesh.nodes)
     Gc, zone = WeldZones(**CFG["zones"]).fields(s)
     mdl = CFG["model"]
