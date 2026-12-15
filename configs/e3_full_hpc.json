@@ -18,5 +18,5 @@
   },
   "certification": "T5-a with RT equilibration on auxiliary mesh + T5-b per step + conformal on Pc",
   "budget": { "gpu": "1x A100 80GB", "wallclock_h": 20, "fem_reference_h": 14 },
-  "dev_scale_evidence": "experiments/e3_ood_transfer.py (parameter-OOD, 2D): coverage 95% ID vs 12% OOD, speedup >1e6x"
+  "dev_scale_evidence": "experiments/e3_ood_transfer.py (parameter-OOD, 2D): coverage 97.5% ID (n=40) vs 12% OOD (n=25), speedup 1.1e6x"
 }

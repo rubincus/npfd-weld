@@ -100,7 +100,7 @@ if cc:
     ax[1].semilogy(t, [s["q_paper"] for s in st], "o-", color=C[1], label=r"$L_{ud}L_{du}$")
     ax[1].semilogy(t, [s["C"] for s in st], "s-", color=C[2], label=r"$\|C_k\|$")
     ax[1].semilogy(t, [s["P"] for s in st], "^-", color=C[3], label=r"$\|P_k\|$")
-    ax[1].semilogy(t, [s["Phi"] for s in st], "D-", color=C[0], label=r"$q_k=\|\Phi_k\|$")
+    ax[1].semilogy(t, [s["Phi"] for s in st], "D-", color=C[0], label=r"$\hat q_k=\|\Phi_k'\|$")
     ax[1].axhline(1.0, color=INK2, lw=0.8, ls=":")
     ax[1].axvline(tt[r["k_peak"]], color=GRID, lw=1)
     ax[1].set_xlabel(r"$\hat w$")
@@ -110,7 +110,7 @@ if cc:
     t2 = [x["t"] for x in rows]
     ax[2].semilogy(t2, [x["e_true"] for x in rows], "-", color=INK, label=T("true error $e_k$", "error real $e_k$"))
     ax[2].semilogy(t2, [x["B_G"] for x in rows], "-", color=C[0], label=T("composed propagators", "propagadores compuestos"))
-    ax[2].semilogy(t2, [x["B_phi"] for x in rows], "--", color=C[1], label=r"$\prod_j q_j$")
+    ax[2].semilogy(t2, [x["B_phi"] for x in rows], "--", color=C[1], label=r"$\prod_j \hat q_j$")
     ax[2].set_xlabel(r"$\hat w$")
     ax[2].set_title(T("(c) coupled bound", "(c) cota acoplada"))
     ax[2].legend(loc="center right", bbox_to_anchor=(1.0, 0.42), fontsize=7)

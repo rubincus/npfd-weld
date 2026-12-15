@@ -51,7 +51,7 @@ the studies marked *(parallel)* use process pools.
 | E4: butt-welded plate *(parallel)*, then timed baselines, then comparisons | `python experiments/e4_butt_weld.py runs`, `... timed`, `... post` | `e4_butt_weld.json`, `data/processed/e4/` | 4 + 4 min |
 | E4b: identification on the joint (after E4, *parallel*) | `python experiments/e4_identification.py` | `e4_identification.json` | 3 min |
 | E4: mirrored and mirror-symmetric triangulations (after E4, *parallel*) | `python experiments/check_e4_mesh_symmetry.py` | `e4_mesh_symmetry.json`, `data/processed/e4/` | 1 min |
-| E4: stresses against the yield stress up to the peak (after E4) | `python experiments/check_e4_yield.py` | `e4_yield.json` | 1 min |
+| E4: base-case history (peak, first $d=0.95$, thickness coverage) and stresses against the yield stress (after E4) | `python experiments/check_e4_history.py` | `e4_history.json` | 1 min |
 | Symmetry check of the demonstration bar | `python experiments/check_twin_band_symmetry.py` | `check_twin_band.json` | 1 min |
 | Figures | `python experiments/make_conceptual_figures.py`, `python experiments/make_figures.py` | `figures/` | 1 min |
 
