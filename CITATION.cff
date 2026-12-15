@@ -1,0 +1,36 @@
+cff-version: 1.0.0
+message: "If you use this software, please cite it as below."
+title: >-
+  NPFD-WELD: Existence, Identifiability and Certified Scientific Machine
+  Learning for a Nonlinear Nonlocal Phase-Field System of Damage in
+  Heterogeneous Welded Structures
+type: software
+version: 1.0.0
+date-released: "2026-12-15"
+authors:
+  - family-names: Rojas-Valdivia
+    given-names: Luis
+    orcid: "https://orcid.org/0009-0005-8935-7595"
+    affiliation: >-
+      Escuela de Ingeniería de Construcción y Transporte, Pontificia
+      Universidad Católica de Valparaíso, Chile
+  - family-names: Peña
+    given-names: Alvaro
+    orcid: "https://orcid.org/0000-0003-2018-1972"
+    affiliation: >-
+      Escuela de Ingeniería de Construcción y Transporte, Pontificia
+      Universidad Católica de Valparaíso, Chile
+  - family-names: García
+    given-names: José
+    orcid: "https://orcid.org/0000-0003-3126-8352"
+    affiliation: >-
+      Escuela de Ingeniería de Construcción y Transporte, Pontificia
+      Universidad Católica de Valparaíso, Chile
+keywords:
+  - phase-field fracture
+  - nonlocal damage
+  - welded joints
+  - inverse identification
+  - physics-informed machine learning
+  - a posteriori error bounds
+license: MIT

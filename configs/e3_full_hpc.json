@@ -1,0 +1,22 @@
+{
+  "_status": "SPECIFICATION ONLY - NOT RUN (requires GPU/HPC)",
+  "experiment": "E3 full: 3D welded cruciform detail, OOD transfer of certified surrogate",
+  "geometry": {
+    "type": "cruciform_3d",
+    "plate_mm": [600, 600, 25],
+    "stiffener_mm": [600, 150, 25],
+    "weld": "double fillet, transverse, BM-HAZ-WM graded profiles of the paper",
+    "L0_mm": 600
+  },
+  "mesh": { "elements": "tet4", "h_bulk_mm": 8, "h_haz_mm": 1.0, "dofs_estimate": 4.5e6 },
+  "nonlocal": { "family": "singular", "s": 0.25, "theta_horizon": 2.0, "pairs_estimate": 6.0e8 },
+  "loading": "tension + secondary bending, quasi-static ramp, 60 steps, one partial unload",
+  "surrogate": {
+    "train": "PINO on 2D SENT family (geometry-parameterized), fine-tune none",
+    "evaluate": "cruciform mid-plane sections (geometry OOD)",
+    "acceptance": "critical-load error <= 15% vs FEM reference; speedup >= 10x"
+  },
+  "certification": "T5-a with RT equilibration on auxiliary mesh + T5-b per step + conformal on Pc",
+  "budget": { "gpu": "1x A100 80GB", "wallclock_h": 20, "fem_reference_h": 14 },
+  "dev_scale_evidence": "experiments/e3_ood_transfer.py (parameter-OOD, 2D): coverage 95% ID vs 12% OOD, speedup >1e6x"
+}

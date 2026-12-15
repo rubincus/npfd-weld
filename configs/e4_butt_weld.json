@@ -1,0 +1,32 @@
+{
+  "seed": 20261215,
+  "geometry": {
+    "half_length": 2.0,
+    "b0": 0.15,
+    "bevel_deg": 30.0,
+    "cap_half_width": 0.85,
+    "cap_height": 0.20,
+    "root_half_width": 0.25,
+    "root_height": 0.10,
+    "toe_blend": 0.01,
+    "wave_amp": 0.03,
+    "wave_len": 0.35,
+    "wave_phase": [0.0, 1.9]
+  },
+  "zones": { "r_haz": 0.6, "r_wm": 1.1, "w_haz": 0.25, "tau": 0.03 },
+  "model": { "gamma": 0.08, "theta_horizon": 1.5, "eta": 0.001, "nu": 0.3, "s": 0.25 },
+  "load": {
+    "t_breaks": [0.0, 1.3, 2.0, 2.2],
+    "dt": [0.05, 0.0125, 0.05],
+    "bending_beta_LC2": 0.3
+  },
+  "physical": {
+    "_note": "plate thickness is the length scale L0; E and nu nominal for structural steel (EN 1993-1-1); Gc_BM gives K_Ic = sqrt(E Gc/(1-nu^2)) at the lower-shelf level; ell sets the homogeneous AT2 strength below the S355 yield stress",
+    "t_mm": 10.0,
+    "E_MPa": 210000.0,
+    "nu": 0.3,
+    "fy_MPa": 355.0,
+    "ell_mm": 0.8,
+    "Gc_BM_N_per_mm": 3.4
+  }
+}

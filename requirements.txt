@@ -1,0 +1,8 @@
+# NPFD-WELD: nonlocal phase-field damage in heterogeneous welded structures.
+# torch is used by the network experiments (e2b, e2e, e2f); psutil by e4_butt_weld.
+numpy>=1.24
+scipy>=1.12
+matplotlib>=3.7
+pytest>=7.0
+torch>=2.0
+psutil>=5.9

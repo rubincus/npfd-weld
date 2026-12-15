@@ -1,0 +1,26 @@
+{
+ "sym": {
+  "Pc": 0.16881258700200735,
+  "cracked_mass_left_HAZ": 0.02708333333333333,
+  "cracked_mass_right_HAZ": 0.027083333333333355,
+  "viol": 0
+ },
+ "tough2": {
+  "Pc": 0.16892097203041156,
+  "cracked_mass_left_HAZ": 0.03375000000000001,
+  "cracked_mass_right_HAZ": 0.006250000000000013,
+  "viol": 0
+ },
+ "defect": {
+  "Pc": 0.16873902149968506,
+  "cracked_mass_left_HAZ": 0.027777777777777776,
+  "cracked_mass_right_HAZ": 0.024722222222222253,
+  "viol": 0
+ },
+ "E1_bar": {
+  "Pc": 0.1175854786277888,
+  "cracked_mass_left_HAZ": 0.0,
+  "cracked_mass_right_HAZ": 0.015,
+  "viol": 0
+ }
+}

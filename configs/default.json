@@ -1,0 +1,17 @@
+{
+  "seed": 20260728,
+  "nu": 0.3,
+  "eta": 0.001,
+  "gamma": 0.06,
+  "theta_horizon": 2.0,
+  "kernel": { "family": "singular", "s": 0.25 },
+  "weld": { "r_G_haz": 0.6, "r_G_wm": 1.1, "r_E_haz": 1.0 },
+  "scales_S355": {
+    "E0_MPa": 210000.0,
+    "Gc0_N_mm": 3.4,
+    "ell_mm": 0.8,
+    "L0_mm": 10.0,
+    "note": "physical scales of Table 2 of the paper (S355, lower-shelf toughness); the bar studies are nondimensional"
+  },
+  "demo": { "t_max": 1.4, "n_steps": 40, "n_inner": 1 }
+}
